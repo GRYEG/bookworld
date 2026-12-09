@@ -1,0 +1,30 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Secrets (token de l'API, etc.)
+.env
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Fichiers SQLTools
+*.session.sql
+
+# Énoncé (document DataBird sous copyright)
+Projet final - Enoncé - BookWorld.pdf
+
+# macOS
+.DS_Store
+
+# RGPD : données sources avec noms et prénoms des clients (fournies par DataBird, non publiées)
+base_de_donnees_bookworld.csv
+bookworld.db
+
+# Configuration locale de l'éditeur (chemins absolus de la machine)
+.vscode/
+*.code-workspace
