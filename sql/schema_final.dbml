@@ -1,0 +1,70 @@
+// Schéma de la base finale BookWorld, à coller sur https://dbdiagram.io/d
+// pour obtenir le diagramme (capture d'écran pour le rapport).
+
+Table countries {
+  country_code varchar [pk]
+  country_name varchar [not null]
+  currency_code varchar
+  vat_rate float
+  region varchar
+  is_active int
+}
+
+Table channels {
+  channel_code varchar [pk]
+  channel_name varchar [not null]
+  acquisition_cost_gbp float
+  channel_group varchar
+  is_active int
+}
+
+Table books {
+  book_id varchar [pk]
+  book_name varchar [not null]
+  price_gbp float [not null]
+  stock int
+  rating int
+  url varchar
+  availability int
+}
+
+Table exchange_rates {
+  rate_date varchar [pk, note: 'YYYY-MM-DD, jours ouvrés BCE']
+  gbp_eur_rate float [not null]
+}
+
+Table sales {
+  order_id varchar [pk]
+  order_date varchar [not null]
+  client_id varchar [note: 'pseudonyme, noms supprimés (RGPD)']
+  book_id varchar [not null, ref: > books.book_id]
+  country_code varchar [not null, ref: > countries.country_code]
+  channel_code varchar [not null, ref: > channels.channel_code]
+  quantity int [not null]
+  discount_rate float [not null]
+  price_gbp float
+  rate_date varchar [ref: > exchange_rates.rate_date]
+  gbp_eur_rate float
+  revenue_gbp float
+  revenue_eur float
+}
+
+Table sales_by_country {
+  country_code varchar [pk, ref: - countries.country_code]
+  country_name varchar [not null]
+  total_orders int [not null]
+  total_customers int
+  total_quantity int [not null]
+  total_revenue_gbp float
+  total_revenue_eur float
+}
+
+Table sales_by_books {
+  book_id varchar [pk, ref: - books.book_id]
+  book_name varchar [not null]
+  total_orders int [not null]
+  total_customers int
+  total_quantity int [not null]
+  total_revenue_gbp float
+  total_revenue_eur float
+}

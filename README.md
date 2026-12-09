@@ -18,14 +18,19 @@ API Frankfurter ┘
 
 ## Installation
 
+Prérequis : Python 3.11 et, pour `main.py` seulement, [ngrok](https://ngrok.com/download) installé et connecté à un compte (`ngrok config add-authtoken ...`).
+
 ```bash
+git clone https://github.com/GRYEG/bookworld.git
+cd bookworld
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env        # puis choisir une clé : API_KEY=...
+pip install -r requirements.txt   # requirements-dev.txt : notebook et dbt en plus
+cp .env.example .env              # puis choisir une clé : API_KEY=...
 ```
 
-Déposer `base_de_donnees_bookworld.csv` dans le dossier `csv/`.
+Pour relancer le pipeline, déposer `base_de_donnees_bookworld.csv` (fourni par DataBird) dans le dossier `csv/`.
+Sans ce fichier, l'API fonctionne quand même : la base finale `db/bookworld_final.db` est versionnée.
 
 ## Lancement
 
@@ -52,6 +57,26 @@ python scripts/api.py        # API sur http://127.0.0.1:5001
 
 Sans clé valide, l'API répond `401`.
 
+### Authentification par token
+
+1. La clé est définie dans le fichier `.env`, à la racine du projet :
+   ```
+   API_KEY=ma-cle-secrete
+   ```
+   Ce fichier est exclu de git (`.gitignore`) : la clé n'apparaît jamais dans le code ni sur GitHub. `.env.example` sert de modèle.
+2. L'API lit la clé au démarrage (`python-dotenv`). Après un changement de clé, relancer l'API.
+3. Le client envoie la clé dans l'URL, paramètre `api_key` :
+   ```bash
+   curl "http://127.0.0.1:5001/sales-by-country?api_key=ma-cle-secrete"
+   ```
+   Le même lien fonctionne dans un navigateur.
+
+| Requête | Réponse |
+|---|---|
+| sans `api_key` ou avec une mauvaise clé | `401 {"error": "Token manquant ou invalide"}` |
+| avec la bonne clé | `200` + données JSON |
+| base indisponible | `503` |
+
 ## Fichiers
 
 | Fichier | Rôle |
@@ -59,7 +84,10 @@ Sans clé valide, l'API répond `401`.
 | `scripts/pipeline.py` | extraction, transformation, chargement : une fonction par étape |
 | `scripts/api.py` | API Flask |
 | `scripts/main.py` | lance tout d'un coup |
+| `sql/queries.sql` | requêtes SQL : extraction du référentiel et contrôles sur la base finale |
 | `sql/schema_final.sql` | schéma de la base finale (clés, contraintes) |
+| `sql/schema_final.dbml` | même schéma pour [dbdiagram.io](https://dbdiagram.io) (diagramme) |
+| `db/bookworld_reference.db` | référentiels pays et canaux (source) |
 | `db/bookworld_final.db` | base finale, sans nom ni prénom |
 | `notebooks/pipeline.ipynb` | notebook d'exploration |
 

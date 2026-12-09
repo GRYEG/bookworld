@@ -1,0 +1,7 @@
+# Outils de travail (notebook, dbt), inutiles pour lancer le projet
+-r requirements.txt
+ipykernel
+jupyter
+plotly
+dbt-core~=1.4.0
+dbt-sqlite==1.4.0
