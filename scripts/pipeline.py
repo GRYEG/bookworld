@@ -22,7 +22,7 @@ RATINGS = {'One': 1, 'Two': 2, 'Three': 3, 'Four': 4, 'Five': 5}  # notes des li
 
 def extract_reference():
     """Référentiels pays et canaux actifs depuis la base SQLite."""
-    conn = sqlite3.connect(ROOT / 'bookworld_reference.db')
+    conn = sqlite3.connect(ROOT / 'db' / 'bookworld_reference.db')
     countries = pd.read_sql('SELECT * FROM countries', conn)
     channels = pd.read_sql('SELECT * FROM channels WHERE is_active = 1', conn)
     conn.close()
@@ -35,7 +35,7 @@ def extract_reference():
 
 def extract_sales():
     """Ventes du CSV, pseudonymisées (RGPD)."""
-    sales = pd.read_csv(ROOT / 'base_de_donnees_bookworld.csv', sep=',')
+    sales = pd.read_csv(ROOT / 'csv' / 'base_de_donnees_bookworld.csv', sep=',')
 
     # Client = nom + prénom + pays (des homonymes existent dans des pays différents)
     sales['client_id'] = pd.factorize(
@@ -169,8 +169,8 @@ def aggro_by_books(sales):
 
 def save(tables):
     """Recrée la base finale avec schema_final.sql et y écrit les tables."""
-    final = sqlite3.connect(ROOT / 'bookworld_final.db')
-    final.executescript((ROOT / 'schema_final.sql').read_text())  # crée les tables vides
+    final = sqlite3.connect(ROOT / 'db' / 'bookworld_final.db')
+    final.executescript((ROOT / 'sql' / 'schema_final.sql').read_text())  # crée les tables vides
     for name, df in tables.items():
         df = df.copy()
         for col in ['order_date', 'rate_date']:  # dates au format texte YYYY-MM-DD pour SQLite
@@ -203,7 +203,7 @@ def main():
         'sales_by_books': sales_by_books,
     })
 
-    print('Base finale créée : bookworld_final.db')
+    print('Base finale créée : db/bookworld_final.db')
     print(sales_by_country.head(5))
     print(sales_by_books.head(5))
 

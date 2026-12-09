@@ -20,7 +20,7 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, request
 
 ROOT = Path(__file__).parent.parent  # dossier du projet
-DB_PATH = ROOT / 'bookworld_final.db'
+DB_PATH = ROOT / 'db' / 'bookworld_final.db'
 
 # La clé est lue dans le fichier .env (exclu de git) : jamais écrite dans le code
 load_dotenv(ROOT / '.env')

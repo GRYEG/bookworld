@@ -4,15 +4,15 @@ Projet final DataBird. Le pipeline réunit 4 sources dans une base SQLite, puis 
 
 ```
 CSV des ventes ─┐
-Référentiel SQL ┼─► pipeline.py ─► bookworld_final.db ─► api.py ─► JSON
+Référentiel SQL ┼─► pipeline.py ─► db/bookworld_final.db ─► api.py ─► JSON
 Scraping livres ┤
 API Frankfurter ┘
 ```
 
 | Source | Contenu |
 |---|---|
-| `base_de_donnees_bookworld.csv` | 240 ventes (fourni par DataBird, **non publié** : contient les noms des clients) |
-| `bookworld_reference.db` | référentiels pays et canaux |
+| `csv/base_de_donnees_bookworld.csv` | 240 ventes (fourni par DataBird, **non publié** : contient les noms des clients) |
+| `db/bookworld_reference.db` | référentiels pays et canaux |
 | books.toscrape.com | prix, stock et note des livres (scraping, pas d'API disponible) |
 | api.frankfurter.dev (v1) | taux GBP → EUR journaliers de la BCE |
 
@@ -25,7 +25,7 @@ pip install -r requirements.txt
 cp .env.example .env        # puis choisir une clé : API_KEY=...
 ```
 
-Déposer `base_de_donnees_bookworld.csv` à la racine du projet.
+Déposer `base_de_donnees_bookworld.csv` dans le dossier `csv/`.
 
 ## Lancement
 
@@ -38,7 +38,7 @@ python scripts/main.py
 Ou étape par étape :
 
 ```bash
-python scripts/pipeline.py   # crée bookworld_final.db
+python scripts/pipeline.py   # crée db/bookworld_final.db
 python scripts/api.py        # API sur http://127.0.0.1:5001
 ```
 
@@ -59,8 +59,8 @@ Sans clé valide, l'API répond `401`.
 | `scripts/pipeline.py` | extraction, transformation, chargement : une fonction par étape |
 | `scripts/api.py` | API Flask |
 | `scripts/main.py` | lance tout d'un coup |
-| `schema_final.sql` | schéma de la base finale (clés, contraintes) |
-| `bookworld_final.db` | base finale, sans nom ni prénom |
+| `sql/schema_final.sql` | schéma de la base finale (clés, contraintes) |
+| `db/bookworld_final.db` | base finale, sans nom ni prénom |
 | `notebooks/pipeline.ipynb` | notebook d'exploration |
 
 ## Choix principaux
