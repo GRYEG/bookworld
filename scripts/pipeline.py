@@ -155,15 +155,20 @@ def save(tables):
 # 4. AGRÉGATION (en SQL, dans la base finale) ---------------------------------
 
 def aggregate():
-    """Remplit chaque table d'agrégation avec sa requête : sql/<nom_de_la_table>.sql"""
+    """Exécute chaque requête sql/sales_by_*.sql : un fichier = une table d'agrégation.
+
+    Pour ajouter un indicateur : créer sql/sales_by_xxx.sql (INSERT INTO ... SELECT)
+    et déclarer la table dans schema_final.sql. Rien à changer ici.
+    """
     final = sqlite3.connect(ROOT / 'db' / 'bookworld_final.db')
     results = {}
-    for table in ['sales_by_country', 'sales_by_books']:
-        final.execute((ROOT / 'sql' / f'{table}.sql').read_text())  # INSERT INTO ... SELECT
-        results[table] = pd.read_sql(f'SELECT * FROM {table} ORDER BY total_revenue_eur DESC', final)
-    final.commit()  # execute() n'enregistre pas tout seul (executescript le faisait)
+    for path in sorted((ROOT / 'sql').glob('sales_by_*.sql')):
+        table = path.stem  # 'sales_by_country.sql' -> 'sales_by_country'
+        final.execute(path.read_text())  # INSERT INTO ... SELECT
+        results[table] = pd.read_sql(f'SELECT * FROM {table}', final)
+    final.commit()  # execute() n'enregistre pas tout seul : on valide tout à la fin
     final.close()
-    return results['sales_by_country'], results['sales_by_books']
+    return results
 
 
 # POINT D'ENTRÉE --------------------------------------------------------------
@@ -184,11 +189,12 @@ def main():
         'exchange_rates': rates,
         'sales': sales.drop(columns=['book_name']),  # le titre est déjà dans books
     })
-    sales_by_country, sales_by_books = aggregate()
+    results = aggregate()
 
     print('Base finale créée : db/bookworld_final.db')
-    print(sales_by_country.head(5))
-    print(sales_by_books.head(5))
+    for table, df in results.items():
+        print(f'\n{table} ({len(df)} lignes)')
+        print(df.head(5))
 
 
 if __name__ == '__main__':
