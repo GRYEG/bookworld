@@ -85,7 +85,7 @@ Sans clé valide, l'API répond `401`.
 | `scripts/api.py` | API Flask |
 | `scripts/main.py` | lance tout d'un coup |
 | `sql/queries.sql` | requêtes SQL : extraction du référentiel et contrôles sur la base finale |
-| `sql/aggregations/` | agrégations (jointures, `GROUP BY`) : un fichier `.sql` = une table du même nom, exécutés automatiquement par le pipeline |
+| `sql/marts/` | marts = tables finales métier (jointures, `GROUP BY`) : un fichier `.sql` = une table du même nom, exécutés automatiquement par le pipeline |
 | `sql/schema_final.sql` | schéma de la base finale (clés, contraintes) |
 | `sql/schema_final.dbml` | même schéma pour [dbdiagram.io](https://dbdiagram.io) (diagramme) |
 | `db/bookworld_reference.db` | référentiels pays et canaux (source) |

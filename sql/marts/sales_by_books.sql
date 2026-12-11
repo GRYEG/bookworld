@@ -1,4 +1,4 @@
--- Exécuté par pipeline.py (fonction aggregate), une fois les tables sources chargées.
+-- Exécuté par pipeline.py (fonction build_marts), une fois les tables sources chargées.
 -- Le chiffre d'affaires par vente (revenue_gbp, revenue_eur) est déjà calculé dans sales.
 
 -- Ventes agrégées par livre (/sales-by-books)

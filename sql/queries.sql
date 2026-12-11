@@ -1,7 +1,7 @@
 -- Requêtes SQL du projet BookWorld
 -- Partie A : extraction depuis la base de référence (db/bookworld_reference.db), utilisées par pipeline.py
 -- Partie B : contrôles sur la base finale (db/bookworld_final.db)
--- Agrégations : voir le dossier sql/aggregations/
+-- Marts (tables finales, dont les agrégations) : voir le dossier sql/marts/
 
 
 -- =====================================================================
@@ -42,4 +42,4 @@ WHERE c.is_active = 0
 GROUP BY c.country_code, c.country_name;
 
 -- Les agrégations sales_by_country et sales_by_books (jointures + GROUP BY)
--- sont dans le dossier sql/aggregations/, exécutées par le pipeline.
+-- sont dans le dossier sql/marts/, exécutées par le pipeline.

@@ -152,17 +152,17 @@ def save(tables):
     final.close()
 
 
-# 4. AGRÉGATION (en SQL, dans la base finale) ---------------------------------
+# 4. MARTS : tables finales métier (en SQL, dans la base finale) ---------------
 
-def aggregate():
-    """Exécute chaque requête de sql/aggregations/ : un fichier = une table, du même nom.
+def build_marts():
+    """Exécute chaque requête de sql/marts/ : un fichier = une table finale, du même nom.
 
-    Pour ajouter un indicateur : créer sql/aggregations/<table>.sql (INSERT INTO ... SELECT)
+    Pour ajouter un indicateur : créer sql/marts/<table>.sql (INSERT INTO ... SELECT)
     et déclarer la table dans schema_final.sql. Rien à changer ici.
     """
     final = sqlite3.connect(ROOT / 'db' / 'bookworld_final.db')
     results = {}
-    for path in sorted((ROOT / 'sql' / 'aggregations').glob('*.sql')):
+    for path in sorted((ROOT / 'sql' / 'marts').glob('*.sql')):
         table = path.stem  # 'sales_by_country.sql' -> 'sales_by_country'
         final.execute(path.read_text())  # INSERT INTO ... SELECT
         results[table] = pd.read_sql(f'SELECT * FROM {table}', final)
@@ -189,7 +189,7 @@ def main():
         'exchange_rates': rates,
         'sales': sales.drop(columns=['book_name']),  # le titre est déjà dans books
     })
-    results = aggregate()
+    results = build_marts()
 
     print('Base finale créée : db/bookworld_final.db')
     for table, df in results.items():
