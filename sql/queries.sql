@@ -1,7 +1,7 @@
 -- Requêtes SQL du projet BookWorld
 -- Partie A : extraction depuis la base de référence (db/bookworld_reference.db), utilisées par pipeline.py
 -- Partie B : contrôles sur la base finale (db/bookworld_final.db)
--- Agrégations : voir sql/aggregations.sql
+-- Agrégations : voir sql/sales_by_country.sql et sql/sales_by_books.sql
 
 
 -- =====================================================================
@@ -42,4 +42,4 @@ WHERE c.is_active = 0
 GROUP BY c.country_code, c.country_name;
 
 -- Les agrégations sales_by_country et sales_by_books (jointures + GROUP BY)
--- sont dans sql/aggregations.sql, exécuté par le pipeline.
+-- sont dans sql/sales_by_country.sql et sql/sales_by_books.sql, exécutés par le pipeline.

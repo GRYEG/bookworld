@@ -155,13 +155,15 @@ def save(tables):
 # 4. AGRÉGATION (en SQL, dans la base finale) ---------------------------------
 
 def aggregate():
-    """Remplit sales_by_country et sales_by_books avec sql/aggregations.sql."""
+    """Remplit chaque table d'agrégation avec sa requête : sql/<nom_de_la_table>.sql"""
     final = sqlite3.connect(ROOT / 'db' / 'bookworld_final.db')
-    final.executescript((ROOT / 'sql' / 'aggregations.sql').read_text())
-    sales_by_country = pd.read_sql('SELECT * FROM sales_by_country ORDER BY total_revenue_eur DESC', final)
-    sales_by_books = pd.read_sql('SELECT * FROM sales_by_books ORDER BY total_revenue_eur DESC', final)
+    results = {}
+    for table in ['sales_by_country', 'sales_by_books']:
+        final.execute((ROOT / 'sql' / f'{table}.sql').read_text())  # INSERT INTO ... SELECT
+        results[table] = pd.read_sql(f'SELECT * FROM {table} ORDER BY total_revenue_eur DESC', final)
+    final.commit()  # execute() n'enregistre pas tout seul (executescript le faisait)
     final.close()
-    return sales_by_country, sales_by_books
+    return results['sales_by_country'], results['sales_by_books']
 
 
 # POINT D'ENTRÉE --------------------------------------------------------------
