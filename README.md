@@ -47,6 +47,13 @@ python scripts/pipeline.py   # crée db/bookworld_final.db
 python scripts/api.py        # API sur http://127.0.0.1:5001
 ```
 
+### Ajouter une table finale (mart)
+
+1. Déclarer la table dans `sql/schema_final.sql`.
+2. Créer `sql/marts/<nom_de_la_table>.sql` contenant un `INSERT INTO <nom_de_la_table> ... SELECT ...`.
+
+Le pipeline exécute automatiquement tous les fichiers de `sql/marts/` : aucun code Python à modifier.
+
 ## API
 
 | Endpoint | Clé | Rôle |
@@ -81,7 +88,7 @@ Sans clé valide, l'API répond `401`.
 
 | Fichier | Rôle |
 |---|---|
-| `scripts/pipeline.py` | extraction, transformation, chargement, puis agrégation en SQL : une fonction par étape |
+| `scripts/pipeline.py` | extraction, transformation, chargement, puis construction des marts en SQL : une fonction par étape |
 | `scripts/api.py` | API Flask |
 | `scripts/main.py` | lance tout d'un coup |
 | `sql/queries.sql` | requêtes SQL : extraction du référentiel et contrôles sur la base finale |
