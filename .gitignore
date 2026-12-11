@@ -31,3 +31,8 @@ db/bookworld.db
 
 # Fichiers temporaires de Word / Office
 ~$*
+
+# Documents de travail (rapport, images, PDF) : seul le code est publié
+/*.docx
+/*.pdf
+/*.png
