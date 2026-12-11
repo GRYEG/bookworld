@@ -155,14 +155,14 @@ def save(tables):
 # 4. AGRÉGATION (en SQL, dans la base finale) ---------------------------------
 
 def aggregate():
-    """Exécute chaque requête sql/sales_by_*.sql : un fichier = une table d'agrégation.
+    """Exécute chaque requête de sql/aggregations/ : un fichier = une table, du même nom.
 
-    Pour ajouter un indicateur : créer sql/sales_by_xxx.sql (INSERT INTO ... SELECT)
+    Pour ajouter un indicateur : créer sql/aggregations/<table>.sql (INSERT INTO ... SELECT)
     et déclarer la table dans schema_final.sql. Rien à changer ici.
     """
     final = sqlite3.connect(ROOT / 'db' / 'bookworld_final.db')
     results = {}
-    for path in sorted((ROOT / 'sql').glob('sales_by_*.sql')):
+    for path in sorted((ROOT / 'sql' / 'aggregations').glob('*.sql')):
         table = path.stem  # 'sales_by_country.sql' -> 'sales_by_country'
         final.execute(path.read_text())  # INSERT INTO ... SELECT
         results[table] = pd.read_sql(f'SELECT * FROM {table}', final)
