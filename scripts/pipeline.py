@@ -35,7 +35,7 @@ def extract_reference():
 
 def extract_sales():
     """Ventes du CSV, pseudonymisées (RGPD)."""
-    sales = pd.read_csv(ROOT / 'csv' / 'base_de_donnees_bookworld.csv', sep=',')
+    sales = pd.read_csv(ROOT / 'csv' / 'bookworld_sales_raw.csv', sep=',')
 
     # Client = nom + prénom + pays (des homonymes existent dans des pays différents)
     sales['client_id'] = pd.factorize(
@@ -137,34 +137,6 @@ def compute_revenue(sales, books, rates):
     return sales
 
 
-def aggro_by_country(sales, countries):
-    """Indicateur métier : ventes agrégées par pays."""
-    return (
-        sales.merge(countries[['country_code', 'country_name']], on='country_code', how='left')
-        .groupby(['country_code', 'country_name'])
-        .agg(total_orders=('order_id', 'count'),
-             total_customers=('client_id', 'nunique'),
-             total_quantity=('quantity', 'sum'),
-             total_revenue_gbp=('revenue_gbp', 'sum'),
-             total_revenue_eur=('revenue_eur', 'sum'))
-        .round(2)
-        .reset_index()
-    )
-
-def aggro_by_books(sales):
-    """Indicateur métier : ventes agrégées par livres."""
-    return (
-        sales.groupby(['book_id', 'book_name'])  # book_name est déjà dans les ventes (CSV)
-        .agg(total_orders=('order_id', 'count'),
-             total_customers=('client_id', 'nunique'),
-             total_quantity=('quantity', 'sum'),
-             total_revenue_gbp=('revenue_gbp', 'sum'),
-             total_revenue_eur=('revenue_eur', 'sum'))
-        .round(2)
-        .reset_index()
-    )
-
-
 # 3. CHARGEMENT ---------------------------------------------------------------
 
 def save(tables):
@@ -180,6 +152,18 @@ def save(tables):
     final.close()
 
 
+# 4. AGRÉGATION (en SQL, dans la base finale) ---------------------------------
+
+def aggregate():
+    """Remplit sales_by_country et sales_by_books avec sql/aggregations.sql."""
+    final = sqlite3.connect(ROOT / 'db' / 'bookworld_final.db')
+    final.executescript((ROOT / 'sql' / 'aggregations.sql').read_text())
+    sales_by_country = pd.read_sql('SELECT * FROM sales_by_country ORDER BY total_revenue_eur DESC', final)
+    sales_by_books = pd.read_sql('SELECT * FROM sales_by_books ORDER BY total_revenue_eur DESC', final)
+    final.close()
+    return sales_by_country, sales_by_books
+
+
 # POINT D'ENTRÉE --------------------------------------------------------------
 
 def main():
@@ -190,8 +174,6 @@ def main():
                                     sales.order_date.max())
 
     sales = compute_revenue(sales, books, rates)
-    sales_by_country = aggro_by_country(sales, countries)
-    sales_by_books = aggro_by_books(sales)
 
     save({
         'countries': countries,
@@ -199,9 +181,8 @@ def main():
         'books': books,
         'exchange_rates': rates,
         'sales': sales.drop(columns=['book_name']),  # le titre est déjà dans books
-        'sales_by_country': sales_by_country,
-        'sales_by_books': sales_by_books,
     })
+    sales_by_country, sales_by_books = aggregate()
 
     print('Base finale créée : db/bookworld_final.db')
     print(sales_by_country.head(5))

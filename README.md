@@ -11,7 +11,7 @@ API Frankfurter ┘
 
 | Source | Contenu |
 |---|---|
-| `csv/base_de_donnees_bookworld.csv` | 240 ventes (fourni par DataBird, **non publié** : contient les noms des clients) |
+| `csv/bookworld_sales_raw.csv` | 240 ventes (fourni par DataBird, **non publié** : contient les noms des clients) |
 | `db/bookworld_reference.db` | référentiels pays et canaux |
 | books.toscrape.com | prix, stock et note des livres (scraping, pas d'API disponible) |
 | api.frankfurter.dev (v1) | taux GBP → EUR journaliers de la BCE |
@@ -29,7 +29,7 @@ pip install -r requirements.txt   # requirements-dev.txt : notebook et dbt en pl
 cp .env.example .env              # puis choisir une clé : API_KEY=...
 ```
 
-Pour relancer le pipeline, déposer `base_de_donnees_bookworld.csv` (fourni par DataBird) dans le dossier `csv/`.
+Pour relancer le pipeline, déposer `bookworld_sales_raw.csv` (fourni par DataBird) dans le dossier `csv/`.
 Sans ce fichier, l'API fonctionne quand même : la base finale `db/bookworld_final.db` est versionnée.
 
 ## Lancement
@@ -81,10 +81,11 @@ Sans clé valide, l'API répond `401`.
 
 | Fichier | Rôle |
 |---|---|
-| `scripts/pipeline.py` | extraction, transformation, chargement : une fonction par étape |
+| `scripts/pipeline.py` | extraction, transformation, chargement, puis agrégation en SQL : une fonction par étape |
 | `scripts/api.py` | API Flask |
 | `scripts/main.py` | lance tout d'un coup |
 | `sql/queries.sql` | requêtes SQL : extraction du référentiel et contrôles sur la base finale |
+| `sql/aggregations.sql` | agrégations `sales_by_country` et `sales_by_books` (jointures, `GROUP BY`), exécutées par le pipeline |
 | `sql/schema_final.sql` | schéma de la base finale (clés, contraintes) |
 | `sql/schema_final.dbml` | même schéma pour [dbdiagram.io](https://dbdiagram.io) (diagramme) |
 | `db/bookworld_reference.db` | référentiels pays et canaux (source) |

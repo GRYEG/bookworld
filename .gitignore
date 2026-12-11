@@ -22,7 +22,7 @@ Projet final - Enoncé - BookWorld.pdf
 .DS_Store
 
 # RGPD : données sources avec noms et prénoms des clients (fournies par DataBird, non publiées)
-csv/base_de_donnees_bookworld.csv
+csv/bookworld_sales_raw.csv
 db/bookworld.db
 
 # Configuration locale de l'éditeur (chemins absolus de la machine)

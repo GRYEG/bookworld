@@ -1,6 +1,7 @@
 -- Requêtes SQL du projet BookWorld
 -- Partie A : extraction depuis la base de référence (db/bookworld_reference.db), utilisées par pipeline.py
 -- Partie B : contrôles sur la base finale (db/bookworld_final.db)
+-- Agrégations : voir sql/aggregations.sql
 
 
 -- =====================================================================
@@ -40,16 +41,5 @@ JOIN countries c ON c.country_code = s.country_code
 WHERE c.is_active = 0
 GROUP BY c.country_code, c.country_name;
 
--- B3. Indicateur exposé par l'API, recalculé en SQL depuis la table sales
---     (doit donner le même résultat que la table sales_by_country)
-SELECT
-    s.country_code,
-    c.country_name,
-    COUNT(s.order_id)                 AS total_orders,
-    SUM(s.quantity)                   AS total_quantity,
-    ROUND(SUM(s.revenue_gbp), 2)      AS total_revenue_gbp,
-    ROUND(SUM(s.revenue_eur), 2)      AS total_revenue_eur
-FROM sales s
-JOIN countries c ON c.country_code = s.country_code
-GROUP BY s.country_code, c.country_name
-ORDER BY total_revenue_eur DESC;
+-- Les agrégations sales_by_country et sales_by_books (jointures + GROUP BY)
+-- sont dans sql/aggregations.sql, exécuté par le pipeline.
