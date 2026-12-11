@@ -91,7 +91,7 @@ Sans clé valide, l'API répond `401`.
 | `scripts/pipeline.py` | extraction, transformation, chargement, puis construction des marts en SQL : une fonction par étape |
 | `scripts/api.py` | API Flask |
 | `scripts/main.py` | lance tout d'un coup |
-| `sql/queries.sql` | requêtes SQL : extraction du référentiel et contrôles sur la base finale |
+| `sql/queries.sql` | toutes les requêtes SQL du projet, en version lisible : extraction, contrôles, marts |
 | `sql/marts/` | marts = tables finales métier (jointures, `GROUP BY`) : un fichier `.sql` = une table du même nom, exécutés automatiquement par le pipeline |
 | `sql/schema_final.sql` | schéma de la base finale (clés, contraintes) |
 | `sql/schema_final.dbml` | même schéma pour [dbdiagram.io](https://dbdiagram.io) (diagramme) |

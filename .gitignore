@@ -28,3 +28,6 @@ db/bookworld.db
 # Configuration locale de l'éditeur (chemins absolus de la machine)
 .vscode/
 *.code-workspace
+
+# Fichiers temporaires de Word / Office
+~$*
