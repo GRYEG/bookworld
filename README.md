@@ -11,14 +11,14 @@ API Frankfurter ┘
 
 | Source | Contenu |
 |---|---|
-| `csv/bookworld_sales_raw.csv` | 240 ventes (fourni par DataBird, **non publié** : contient les noms des clients) |
+| `csv/bookworld_sales_raw.csv` | 240 ventes brutes (fourni par DataBird ; noms et prénoms synthétiques) |
 | `db/bookworld_reference.db` | référentiels pays et canaux |
 | books.toscrape.com | prix, stock et note des livres (scraping, pas d'API disponible) |
 | api.frankfurter.dev (v1) | taux GBP → EUR journaliers de la BCE |
 
 ## Installation
 
-Prérequis : Python 3.11. Optionnel : [ngrok](https://ngrok.com/download), installé et connecté à un compte (`ngrok config add-authtoken ...`), pour exposer l'API sur Internet. Sans ngrok, l'API fonctionne en local.
+Prérequis : Python 3.11 et, pour `main.py` seulement, [ngrok](https://ngrok.com/download) installé et connecté à un compte (`ngrok config add-authtoken ...`).
 
 ```bash
 git clone https://github.com/GRYEG/bookworld.git
@@ -26,10 +26,9 @@ cd bookworld
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 ```
 
-Pour relancer le pipeline, déposer `bookworld_sales_raw.csv` (fourni par DataBird) dans le dossier `csv/`.
-Sans ce fichier, l'API fonctionne quand même : la base finale `db/bookworld_final.db` est versionnée.
 
 ## Lancement
 
@@ -43,7 +42,7 @@ Ou étape par étape :
 
 ```bash
 python scripts/pipeline.py   # crée db/bookworld_final.db
-python scripts/api.py        # API sur http://127.0.0.1:5001 + tunnel ngrok (URL publique sur http://127.0.0.1:4040)
+python scripts/api.py        # API sur http://127.0.0.1:5001
 ```
 
 ### Ajouter une table finale (mart)
@@ -88,7 +87,7 @@ Sans clé valide, l'API répond `401`.
 | Fichier | Rôle |
 |---|---|
 | `scripts/pipeline.py` | extraction, transformation, chargement, puis construction des marts en SQL : une fonction par étape |
-| `scripts/api.py` | API Flask ; lance aussi le tunnel ngrok |
+| `scripts/api.py` | API Flask |
 | `scripts/main.py` | lance tout d'un coup |
 | `sql/queries.sql` | toutes les requêtes SQL du projet, en version lisible : extraction, contrôles, marts |
 | `sql/marts/` | marts = tables finales métier (jointures, `GROUP BY`) : un fichier `.sql` = une table du même nom, exécutés automatiquement par le pipeline |
@@ -100,6 +99,6 @@ Sans clé valide, l'API répond `401`.
 
 ## Choix principaux
 
-- **RGPD** : les noms et prénoms sont remplacés par un `client_id` (nom + prénom + pays, pour distinguer les homonymes) avant tout chargement. C'est une pseudonymisation, justifiée par le principe de minimisation (art. 5.1.c).
+- **RGPD** : les noms et prénoms sont remplacés par un `client_id` (nom + prénom + pays, pour distinguer les homonymes) avant tout chargement : ils n'atteignent jamais la base finale. C'est une pseudonymisation, justifiée par le principe de minimisation (art. 5.1.c). Le CSV brut est publié dans ce dépôt car ses noms sont synthétiques ; avec de vraies données, il resterait hors du dépôt.
 - **Taux de change** : taux de référence BCE (Frankfurter v1). Pour une vente le week-end ou un jour férié, on applique le dernier taux publié (`merge_asof`). Le CA en euros est une valeur de reporting, pas le montant encaissé.
 - **NL** apparaît dans les ventes mais pas dans le référentiel : ajouté sous `Unknown`. **PT** est inactif dans le référentiel, mais ses ventes sont conservées.

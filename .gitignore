@@ -21,8 +21,7 @@ Projet final - Enoncé - BookWorld.pdf
 # macOS
 .DS_Store
 
-# RGPD : données sources avec noms et prénoms des clients (fournies par DataBird, non publiées)
-csv/bookworld_sales_raw.csv
+# Copie de travail (référence + ventes brutes), inutile au projet
 db/bookworld.db
 
 # Configuration locale de l'éditeur (chemins absolus de la machine)
