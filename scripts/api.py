@@ -51,6 +51,9 @@ def ask_api_key():
 
 
 app = Flask(__name__)
+app.json.sort_keys = False      # garde l'ordre des colonnes de la table
+app.json.ensure_ascii = False   # affiche « é » et non « é »
+app.json.compact = False        # JSON indenté, lisible dans le navigateur
 
 
 def ngrok_public_url(attempts=10):
