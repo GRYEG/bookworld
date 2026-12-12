@@ -8,7 +8,8 @@ Endpoints :
     GET /sales-by-country  -> ventes agrégées par pays (token obligatoire)
 
 Authentification : dans l'URL  ?api_key=<clé>
-La clé est définie dans le fichier .env (API_KEY=...), voir .env.example
+La clé est lue dans la variable d'environnement API_KEY (ou le fichier .env, voir .env.example).
+Si elle n'est pas définie, elle est demandée dans le terminal au lancement.
 """
 
 import atexit
@@ -26,9 +27,28 @@ from flask import Flask, jsonify, request
 ROOT = Path(__file__).parent.parent  # dossier du projet
 DB_PATH = ROOT / 'db' / 'bookworld_final.db'
 
-# La clé est lue dans le fichier .env (exclu de git) : jamais écrite dans le code
+PLACEHOLDER_KEY = 'change-moi'  # valeur d'exemple de .env.example : jamais acceptée comme clé
+
+# La clé n'est jamais écrite dans le code : variable d'environnement, fichier .env (exclu de git)
+# ou saisie dans le terminal au lancement (voir ask_api_key)
 load_dotenv(ROOT / '.env')
 API_TOKEN = os.environ.get('API_KEY')
+if API_TOKEN == PLACEHOLDER_KEY:
+    API_TOKEN = None
+
+
+def ask_api_key():
+    """Renvoie la clé API : celle de l'environnement / du .env, sinon demandée dans le terminal.
+
+    La clé saisie est placée dans os.environ : les processus lancés ensuite (l'API lancée
+    par main.py) en héritent, sans qu'elle soit écrite nulle part.
+    """
+    key = os.environ.get('API_KEY')
+    while not key or key == PLACEHOLDER_KEY:
+        key = input('Clé API : ').strip()
+    os.environ['API_KEY'] = key
+    return key
+
 
 app = Flask(__name__)
 
@@ -49,7 +69,7 @@ def ngrok_public_url(attempts=10):
 def check_token():
     """Renvoie une erreur 401 si le token est absent ou faux, sinon None."""
     if not API_TOKEN:  # sécurité : sans token configuré, personne n'accède aux données
-        return jsonify({'error': "API_TOKEN non configuré sur le serveur"}), 500
+        return jsonify({'error': "API_KEY non configurée sur le serveur"}), 500
     # Token passé dans l'URL : ?api_key=...
     sent = request.args.get('api_key')
     if sent != API_TOKEN:
@@ -102,15 +122,16 @@ def sales_by_books():
     return jsonify(df.to_dict(orient='records'))
 
 if __name__ == '__main__':
-    # Tunnel ngrok : rend l'API accessible depuis Internet (URL publique sur http://127.0.0.1:4040).
-    # Avec debug=True, Flask relance ce script dans un 2e processus (rechargement automatique) :
-    # ngrok n'est démarré que dans le premier, sinon il serait lancé deux fois.
-    if os.environ.get('WERKZEUG_RUN_MAIN') != 'true':
-        try:
-            ngrok = subprocess.Popen(['ngrok', 'http', '5001'], stdout=subprocess.DEVNULL)
-            atexit.register(ngrok.terminate)  # ngrok s'arrête en même temps que l'API
-            print(f"API publique : {ngrok_public_url() or 'tunnel indisponible (voir http://127.0.0.1:4040)'}")
-        except FileNotFoundError:
-            print("ngrok n'est pas installé : API accessible en local seulement")
+    API_TOKEN = ask_api_key()
 
-    app.run(debug=True, port=5001)  # 5000 est occupé par AirPlay sur macOS
+    # Tunnel ngrok : rend l'API accessible depuis Internet (URL publique sur http://127.0.0.1:4040).
+    try:
+        ngrok = subprocess.Popen(['ngrok', 'http', '5001'], stdout=subprocess.DEVNULL)
+        atexit.register(ngrok.terminate)  # ngrok s'arrête en même temps que l'API
+        print(f"API publique : {ngrok_public_url() or 'tunnel indisponible (voir http://127.0.0.1:4040)'}")
+    except FileNotFoundError:
+        print("ngrok n'est pas installé : API accessible en local seulement")
+
+    # debug=False : l'API est exposée sur Internet via ngrok, le mode debug de Flask
+    # (console de débogage interactive) ne doit jamais l'être.
+    app.run(debug=False, port=5001)  # 5000 est occupé par AirPlay sur macOS

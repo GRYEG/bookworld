@@ -26,8 +26,9 @@ cd bookworld_demo
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
 ```
+
+La clé API est demandée dans le terminal au lancement (voir [Authentification par token](#authentification-par-token)).
 
 
 ## Lancement
@@ -64,12 +65,13 @@ Sans clé valide, l'API répond `401`.
 
 ### Authentification par token
 
-1. La clé est définie dans le fichier `.env`, à la racine du projet :
+1. Au lancement (`api.py` ou `main.py`), le script demande la clé dans le terminal. On choisit la clé à ce moment-là : elle n'est écrite nulle part.
+2. Pour ne pas la retaper à chaque fois, on peut la mettre dans un fichier `.env` à la racine du projet, créé à partir du modèle `.env.example` :
    ```
    API_KEY=ma-cle-secrete
    ```
-   Ce fichier est exclu de git (`.gitignore`) : la clé n'apparaît jamais dans le code ni sur GitHub. `.env.example` sert de modèle.
-2. L'API lit la clé au démarrage (`python-dotenv`). Après un changement de clé, relancer l'API.
+   Ce fichier est exclu de git (`.gitignore`) : la clé n'apparaît jamais dans le code ni sur GitHub. La valeur d'exemple `change-moi` est refusée : le script redemande alors la clé.
+   L'API lit la clé au démarrage : après un changement de clé, relancer l'API.
 3. Le client envoie la clé dans l'URL, paramètre `api_key` :
    ```bash
    curl "http://127.0.0.1:5001/sales-by-country?api_key=ma-cle-secrete"
