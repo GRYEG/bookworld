@@ -15,9 +15,11 @@ import atexit
 import os
 import sqlite3
 import subprocess
+import time
 from pathlib import Path
 
 import pandas as pd
+import requests
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request
 
@@ -29,6 +31,19 @@ load_dotenv(ROOT / '.env')
 API_TOKEN = os.environ.get('API_KEY')
 
 app = Flask(__name__)
+
+
+def ngrok_public_url(attempts=10):
+    """URL publique du tunnel ngrok, lue sur son tableau de bord local (port 4040), ou None."""
+    for _ in range(attempts):  # ngrok met une ou deux secondes à ouvrir le tunnel
+        try:
+            tunnels = requests.get('http://127.0.0.1:4040/api/tunnels', timeout=1).json()['tunnels']
+            if tunnels:
+                return tunnels[0]['public_url']
+        except requests.RequestException:
+            pass  # ngrok pas encore prêt (ou absent)
+        time.sleep(1)
+    return None
 
 
 def check_token():
@@ -94,7 +109,7 @@ if __name__ == '__main__':
         try:
             ngrok = subprocess.Popen(['ngrok', 'http', '5001'], stdout=subprocess.DEVNULL)
             atexit.register(ngrok.terminate)  # ngrok s'arrête en même temps que l'API
-            print('Tunnel ngrok lancé : URL publique sur http://127.0.0.1:4040')
+            print(f"API publique : {ngrok_public_url() or 'tunnel indisponible (voir http://127.0.0.1:4040)'}")
         except FileNotFoundError:
             print("ngrok n'est pas installé : API accessible en local seulement")
 

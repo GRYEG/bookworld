@@ -12,6 +12,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from api import ngrok_public_url  # même dossier scripts/
+
 ROOT = Path(__file__).parent.parent  # dossier du projet
 load_dotenv(ROOT / '.env')
 PYTHON = sys.executable  # le python du .venv, celui qui lance main.py
@@ -21,11 +23,12 @@ subprocess.run([PYTHON, ROOT / 'scripts' / 'pipeline.py'], check=True)
 
 # 2. API : en arrière-plan, elle tourne en continu (et lance le tunnel ngrok)
 api = subprocess.Popen([PYTHON, ROOT / 'scripts' / 'api.py'])
-time.sleep(3)  # le temps que l'API démarre
+time.sleep(2)  # le temps que l'API démarre
 
-# 3. On ouvre la page dans le navigateur
-webbrowser.open(f"http://127.0.0.1:5001/sales-by-country?api_key={os.environ['API_KEY']}")
-print('API locale : http://127.0.0.1:5001  (Ctrl+C pour tout arrêter)')
+# 3. On ouvre la page dans le navigateur : URL publique ngrok, ou locale si ngrok est absent
+url = ngrok_public_url() or 'http://127.0.0.1:5001'
+webbrowser.open(f"{url}/sales-by-country?api_key={os.environ['API_KEY']}")
+print(f'Navigateur ouvert sur : {url}  (Ctrl+C pour tout arrêter)')
 
 # 4. On reste en vie tant que l'API tourne ; Ctrl+C arrête l'API, qui arrête ngrok
 try:
