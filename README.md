@@ -32,7 +32,7 @@ cp .env.example .env
 
 ## Lancement
 
-Tout en une commande (pipeline, puis API, puis tunnel ngrok, puis navigateur) :
+Tout en une commande (pipeline, puis API avec son tunnel ngrok, puis navigateur) :
 
 ```bash
 python scripts/main.py
