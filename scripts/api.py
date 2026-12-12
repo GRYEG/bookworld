@@ -27,14 +27,10 @@ from flask import Flask, jsonify, request
 ROOT = Path(__file__).parent.parent  # dossier du projet
 DB_PATH = ROOT / 'db' / 'bookworld_final.db'
 
-PLACEHOLDER_KEY = 'change-moi'  # valeur d'exemple de .env.example : jamais acceptée comme clé
-
 # La clé n'est jamais écrite dans le code : variable d'environnement, fichier .env (exclu de git)
 # ou saisie dans le terminal au lancement (voir ask_api_key)
 load_dotenv(ROOT / '.env')
-API_TOKEN = os.environ.get('API_KEY')
-if API_TOKEN == PLACEHOLDER_KEY:
-    API_TOKEN = None
+API_TOKEN = os.environ.get('API_KEY')  # None ou '' si absente : saisie au lancement
 
 
 def ask_api_key():
@@ -44,7 +40,7 @@ def ask_api_key():
     par main.py) en héritent, sans qu'elle soit écrite nulle part.
     """
     key = os.environ.get('API_KEY')
-    while not key or key == PLACEHOLDER_KEY:
+    while not key:  # absente ou vide (API_KEY= dans le .env) : on la demande
         key = input('Clé API : ').strip()
     os.environ['API_KEY'] = key
     return key
@@ -52,7 +48,7 @@ def ask_api_key():
 
 app = Flask(__name__)
 app.json.sort_keys = False      # garde l'ordre des colonnes de la table
-app.json.ensure_ascii = False   # affiche « é » et non « é »
+app.json.ensure_ascii = False   # affiche « é » et non « \u00e9 »
 app.json.compact = False        # JSON indenté, lisible dans le navigateur
 
 

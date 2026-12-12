@@ -70,7 +70,7 @@ Sans clé valide, l'API répond `401`.
    ```
    API_KEY=ma-cle-secrete
    ```
-   Ce fichier est exclu de git (`.gitignore`) : la clé n'apparaît jamais dans le code ni sur GitHub. La valeur d'exemple `change-moi` est refusée : le script redemande alors la clé.
+   Ce fichier est exclu de git (`.gitignore`) : la clé n'apparaît jamais dans le code ni sur GitHub. Si `API_KEY` est vide (comme dans `.env.example`), le script demande la clé au lancement.
    L'API lit la clé au démarrage : après un changement de clé, relancer l'API.
 3. Le client envoie la clé dans l'URL, paramètre `api_key` :
    ```bash
