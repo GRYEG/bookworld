@@ -21,8 +21,8 @@ API Frankfurter ┘
 Prérequis : Python 3.11 et, pour `main.py` seulement, [ngrok](https://ngrok.com/download) installé et connecté à un compte (`ngrok config add-authtoken ...`).
 
 ```bash
-git clone https://github.com/GRYEG/bookworld.git
-cd bookworld
+git clone https://github.com/GRYEG/bookworld.git bookworld_demo
+cd bookworld_demo
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
