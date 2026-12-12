@@ -18,15 +18,14 @@ API Frankfurter ┘
 
 ## Installation
 
-Prérequis : Python 3.11 et, pour `main.py` seulement, [ngrok](https://ngrok.com/download) installé et connecté à un compte (`ngrok config add-authtoken ...`).
+Prérequis : Python 3.11. Optionnel : [ngrok](https://ngrok.com/download), installé et connecté à un compte (`ngrok config add-authtoken ...`), pour exposer l'API sur Internet. Sans ngrok, l'API fonctionne en local.
 
 ```bash
 git clone https://github.com/GRYEG/bookworld.git
 cd bookworld
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt   # requirements-dev.txt : notebook et dbt en plus
-cp .env.example .env              # puis choisir une clé : API_KEY=...
+pip install -r requirements.txt
 ```
 
 Pour relancer le pipeline, déposer `bookworld_sales_raw.csv` (fourni par DataBird) dans le dossier `csv/`.
@@ -44,7 +43,7 @@ Ou étape par étape :
 
 ```bash
 python scripts/pipeline.py   # crée db/bookworld_final.db
-python scripts/api.py        # API sur http://127.0.0.1:5001
+python scripts/api.py        # API sur http://127.0.0.1:5001 + tunnel ngrok (URL publique sur http://127.0.0.1:4040)
 ```
 
 ### Ajouter une table finale (mart)
@@ -89,7 +88,7 @@ Sans clé valide, l'API répond `401`.
 | Fichier | Rôle |
 |---|---|
 | `scripts/pipeline.py` | extraction, transformation, chargement, puis construction des marts en SQL : une fonction par étape |
-| `scripts/api.py` | API Flask |
+| `scripts/api.py` | API Flask ; lance aussi le tunnel ngrok |
 | `scripts/main.py` | lance tout d'un coup |
 | `sql/queries.sql` | toutes les requêtes SQL du projet, en version lisible : extraction, contrôles, marts |
 | `sql/marts/` | marts = tables finales métier (jointures, `GROUP BY`) : un fichier `.sql` = une table du même nom, exécutés automatiquement par le pipeline |

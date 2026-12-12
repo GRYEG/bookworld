@@ -1,7 +1,7 @@
 """API REST BookWorld : expose les ventes agrégées par pays de la base finale.
 
 Lancement :
-    python scripts/api.py
+    python scripts/api.py      (lance aussi le tunnel ngrok, si ngrok est installé)
 
 Endpoints :
     GET /health            -> état de l'API et de la base (sans token)
@@ -11,8 +11,10 @@ Authentification : dans l'URL  ?api_key=<clé>
 La clé est définie dans le fichier .env (API_KEY=...), voir .env.example
 """
 
+import atexit
 import os
 import sqlite3
+import subprocess
 from pathlib import Path
 
 import pandas as pd
@@ -85,4 +87,15 @@ def sales_by_books():
     return jsonify(df.to_dict(orient='records'))
 
 if __name__ == '__main__':
+    # Tunnel ngrok : rend l'API accessible depuis Internet (URL publique sur http://127.0.0.1:4040).
+    # Avec debug=True, Flask relance ce script dans un 2e processus (rechargement automatique) :
+    # ngrok n'est démarré que dans le premier, sinon il serait lancé deux fois.
+    if os.environ.get('WERKZEUG_RUN_MAIN') != 'true':
+        try:
+            ngrok = subprocess.Popen(['ngrok', 'http', '5001'], stdout=subprocess.DEVNULL)
+            atexit.register(ngrok.terminate)  # ngrok s'arrête en même temps que l'API
+            print('Tunnel ngrok lancé : URL publique sur http://127.0.0.1:4040')
+        except FileNotFoundError:
+            print("ngrok n'est pas installé : API accessible en local seulement")
+
     app.run(debug=True, port=5001)  # 5000 est occupé par AirPlay sur macOS
